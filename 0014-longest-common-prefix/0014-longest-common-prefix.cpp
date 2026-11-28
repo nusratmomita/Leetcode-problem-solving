@@ -1,26 +1,93 @@
-class Solution {
-public:
-    string longestCommonPrefix(vector<string>& strs) {
-        string answer = "";
-        for(int i=0;i<strs[0].size();i++){
-            char currentChar = strs[0][i];
+class TrieNode{
+    public:
+        char data;
+        TrieNode *children[26];
+        int childCount;
+        bool isTerminal;
 
-            bool matched = true;
+        TrieNode(char data){
+            this->data = data;
+            for(int i=0;i<26;i++){
+                children[i] = NULL;
+            }
+            childCount = 0;
+            isTerminal = false; 
+        }
+};
 
-            for(int j=1;j<strs.size();j++){
-                // not matched
-                if(strs[j].size() < i || currentChar != strs[j][i]){
-                    matched = false;
+class Trie{
+    public:
+        TrieNode *root;
+
+        Trie(){
+            root = new TrieNode('\0');
+        }
+
+        void insertUtil(TrieNode *root , string word){
+            // base case
+            if(word.length() == 0){
+                root -> isTerminal = true;
+                return;
+            }
+
+            int index = word[0] - 'a';
+
+            TrieNode *child;
+
+            if(root->children[index] != NULL){
+                child = root->children[index];
+            }
+            else{
+                child = new TrieNode(word[0]);
+                root->childCount++;
+                root->children[index] = child;
+            }
+
+            insertUtil(child , word.substr(1));
+        }
+
+        void insertWord(string word){
+            insertUtil(root , word);
+        }
+
+        void lcp(string str , string &ans){
+            if(root->isTerminal){
+                return;
+            }
+            for(int i=0;i<str.length();i++){
+                char ch = str[i];
+
+                if(root->childCount == 1){
+                    ans.push_back(ch);
+
+                    int index = ch - 'a';
+                    root = root->children[index];
+                }
+                else{
+                    break;
+                }
+                if(root -> isTerminal){
                     break;
                 }
             }
-            if(!matched){
-                break;
-            }
-            else{
-                answer.push_back(currentChar);
-            }
         }
+};
+
+
+class Solution {
+public:
+    string longestCommonPrefix(vector<string>& strs) {
+        Trie *t = new Trie();
+
+        for(int i=0;i<strs.size();i++){
+            t->insertWord(strs[i]);
+        }
+
+        // we need at least one word to compare 
+        string first = strs[0];
+        string answer = "";
+
+        t->lcp(first , answer);
         return answer;
     }
 };
